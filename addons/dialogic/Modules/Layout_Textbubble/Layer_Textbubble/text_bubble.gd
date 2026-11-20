@@ -96,6 +96,9 @@ func open() -> void:
 	set_process(true)
 	show()
 	text.enabled = true
+	# It has been set before and we do not want it to change until the bubble has closed again
+	# otherwise we get the next name flashing while it closes
+	name_label.enabled = false
 	var open_tween := create_tween().set_parallel(true)
 	open_tween.tween_property(self, "scale", Vector2.ONE, 0.1).from(Vector2.ZERO)
 	open_tween.tween_property(self, "modulate:a", 1.0, 0.1).from(0.0)
@@ -107,6 +110,7 @@ func close() -> void:
 	close_tween.tween_property(self, "scale", Vector2.ONE * 0.8, 0.2)
 	close_tween.tween_property(self, "modulate:a", 0.0, 0.2)
 	await close_tween.finished
+	name_label.enabled = true
 	hide()
 	set_process(false)
 

@@ -347,6 +347,8 @@ func update_name_label(character:DialogicCharacter, force := false):
 	var name_label_text := get_character_name_parsed(character)
 
 	for name_label in get_tree().get_nodes_in_group("dialogic_name_label"):
+		if name_label.enabled == false:
+			continue
 		name_label.text = name_label_text
 		if character:
 			if not "use_character_color" in name_label or name_label.use_character_color:
