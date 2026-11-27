@@ -1,16 +1,17 @@
 extends PanelContainer
 
+@onready var dialogic: DialogicGameHandler = DialogicUtil.autoload()
 
 func _ready() -> void:
 	%InspectPortraits.button_pressed = owner.settings.get("inspect_portraits", false)
 	%PortraitsPanel.visible = %InspectPortraits.button_pressed
 	build_portraits_tree()
 
-	Dialogic.Portraits.character_portrait_changed.connect(func(_x): build_portraits_tree())
-	Dialogic.Portraits.character_joined.connect(func(_x): build_portraits_tree())
-	Dialogic.Portraits.character_left.connect(func(_x): build_portraits_tree())
-	Dialogic.Portraits.character_moved.connect(func(_x): build_portraits_tree())
-	Dialogic.Text.speaker_updated.connect(func(_x): build_portraits_tree.call_deferred())
+	dialogic.Portraits.character_portrait_changed.connect(func(_x): build_portraits_tree())
+	dialogic.Portraits.character_joined.connect(func(_x): build_portraits_tree())
+	dialogic.Portraits.character_left.connect(func(_x): build_portraits_tree())
+	dialogic.Portraits.character_moved.connect(func(_x): build_portraits_tree())
+	dialogic.Text.speaker_updated.connect(func(_x): build_portraits_tree.call_deferred())
 
 
 func _on_inspect_portraits_toggled(toggled_on: bool) -> void:
@@ -21,7 +22,7 @@ func _on_inspect_portraits_toggled(toggled_on: bool) -> void:
 
 
 func _on_portrait_containers_toggled(toggled_on: bool) -> void:
-	Dialogic.PortraitContainers.debug_draw = toggled_on
+	dialogic.PortraitContainers.debug_draw = toggled_on
 	owner.settings["portrait_container_debug"] = toggled_on
 	owner.save()
 
@@ -35,8 +36,8 @@ func build_portraits_tree() -> void:
 	%PortraitsTree.columns = columns.size()
 	for i in range(columns.size()):
 		%PortraitsTree.set_column_title(i, columns[i])
-	for i in Dialogic.Portraits.portraits:
-		var info: Dictionary = Dialogic.Portraits.portraits[i]
+	for i in dialogic.Portraits.portraits:
+		var info: Dictionary = dialogic.Portraits.portraits[i]
 		var item: TreeItem = %PortraitsTree.create_item(root)
 		item.set_text(0, i)
 		for j in range(1, columns.size()):

@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-                 <a href="#version">Version</a> | <a href="#installation">Installation</a> | <a href="#documentation">Documentation</a> |  <a href="#contributing">Contributing</a> | <a href="#credits">Credits</a> | <a href="#license">License</a> | <a href="#testing">Testing</a>
+				 <a href="#version">Version</a> | <a href="#installation">Installation</a> | <a href="#documentation">Documentation</a> |  <a href="#contributing">Contributing</a> | <a href="#credits">Credits</a> | <a href="#license">License</a> | <a href="#testing">Testing</a>
 </p>
 
 ## Version

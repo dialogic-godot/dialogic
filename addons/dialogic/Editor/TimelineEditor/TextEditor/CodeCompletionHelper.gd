@@ -238,7 +238,6 @@ func suggest_variables(text:CodeEdit):
 	var is_character := false
 	var is_timeline := false
 	var res_name := ""
-	printt(already_typed)
 	if already_typed.begins_with("@"):
 		if not "." in already_typed: suggest_characters(text, CodeEdit.KIND_MEMBER, ".", true)
 		res_name = already_typed.get_slice(".", 0).trim_prefix("@")
@@ -249,7 +248,7 @@ func suggest_variables(text:CodeEdit):
 		res_name = already_typed.get_slice(".", 0).trim_prefix("$")
 		#if " " in res_name: res_name = '"'+res_name+'"'
 		is_timeline = true
-	for variable:String in DialogicUtil.list_variables(ProjectSettings.get_setting('dialogic/variables')):
+	for variable:String in DialogicUtil.list_variables(ProjectSettings.get_setting('dialogic/variables', {})):
 		if variable.begins_with("@") or variable.begins_with("$"):
 			if not "." in already_typed:
 				continue

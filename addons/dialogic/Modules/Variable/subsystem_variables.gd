@@ -165,7 +165,7 @@ func get_variable(variable_path:String, default: Variant = null, no_warning := f
 
 func get_special_variable(type:String, identifier:String, variable_path:String, default:Variant = null) -> Variant:
 	if not type in var_storage:
-		printerr("[Dialogic] Attempt to access special varible of type {0} that doesn't exist. ({2}.{3})".format([type, identifier, variable_path]))
+		printerr("[Dialogic] Attempt to access special varible of type {0} that doesn't exist. ({1}.{2})".format([type, identifier, variable_path]))
 		return default
 
 	if identifier.begins_with('"'):
@@ -198,7 +198,7 @@ func get_special_variable(type:String, identifier:String, variable_path:String, 
 
 func set_special_variable(type:String, identifier:String, variable_path:String, value:Variant) -> bool:
 	if not type in var_storage:
-		printerr("[Dialogic] Attempt to access special varible of type {0} that doesn't exist. ({2}.{3})".format([type, identifier, variable_path]))
+		printerr("[Dialogic] Attempt to access special varible of type {0} that doesn't exist. ({1}.{2})".format([type, identifier, variable_path]))
 		return false
 
 	if identifier.begins_with('"'):
@@ -229,6 +229,9 @@ func set_special_variable(type:String, identifier:String, variable_path:String, 
 func reset(variable:="") -> void:
 	if variable.is_empty():
 		var_storage = ProjectSettings.get_setting("dialogic/variables", {}).duplicate(true)
+		var_storage.merge({"@CHARACTER":{}, "$TIMELINE":{}})
+		var_storage["@CHARACTER"].merge({})
+		var_storage["$TIMELINE"].merge({"visited":0})
 	else:
 		DialogicUtil._set_value_in_dictionary(variable, var_storage, DialogicUtil._get_value_in_dictionary(variable, ProjectSettings.get_setting('dialogic/variables', {})))
 

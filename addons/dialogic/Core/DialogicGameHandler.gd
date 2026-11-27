@@ -246,7 +246,7 @@ func start_timeline(timeline:Variant, label_or_idx:Variant = "") -> void:
 	current_event_idx = -1
 
 	## Up visit count
-	if has_subsystem("VAR"):
+	if has_subsystem("VAR") and current_timeline.get_identifier():
 		var visit_count: int = VAR.get_special_variable("$TIMELINE", current_timeline.get_identifier(), "visited", 0)
 		VAR.set_special_variable("$TIMELINE", current_timeline.get_identifier(), "visited", visit_count+1)
 

@@ -37,12 +37,12 @@ func _ready() -> void:
 
 	base_history_item.get_parent().remove_child(base_history_item)
 
-	Dialogic.History.open_requested.connect(_on_show_history_pressed)
-	Dialogic.History.close_requested.connect(_on_hide_history_pressed)
+	DialogicUtil.autoload().History.open_requested.connect(_on_show_history_pressed)
+	DialogicUtil.autoload().History.close_requested.connect(_on_hide_history_pressed)
 
 	close_history()
 
-	%ShowHistory.visible = Dialogic.has_subsystem("History") and Dialogic.History.simple_history_enabled
+	%ShowHistory.visible = DialogicUtil.autoload().has_subsystem("History") and DialogicUtil.autoload().History.simple_history_enabled
 #
 #
 #func _apply_export_overrides() -> void:
@@ -68,12 +68,12 @@ func _ready() -> void:
 
 
 func _on_show_history_pressed() -> void:
-	Dialogic.paused = true
+	DialogicUtil.autoload().paused = true
 	show_history()
 
 
 func _on_hide_history_pressed() -> void:
-	Dialogic.paused = false
+	DialogicUtil.autoload().paused = false
 	close_history()
 
 
@@ -93,7 +93,7 @@ func show_history() -> void:
 	for child: Node in %HistoryLog.get_children():
 		child.queue_free()
 
-	for info: Dictionary in Dialogic.History.get_simple_history():
+	for info: Dictionary in DialogicUtil.autoload().History.get_simple_history():
 		var log_text := ""
 		match info.event_type:
 			"Text":
