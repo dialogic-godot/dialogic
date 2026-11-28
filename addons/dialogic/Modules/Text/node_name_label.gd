@@ -24,7 +24,10 @@ func _ready() -> void:
 
 func _set(property, what):
 	if property == 'text' and typeof(what) == TYPE_STRING:
-		text = what + suffix
+		if what:
+			text = what + suffix
+		else:
+			text = ""
 		if hide_when_empty:
 			name_label_root.visible = !what.is_empty()
 		else:

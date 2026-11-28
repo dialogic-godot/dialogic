@@ -38,7 +38,7 @@ func _enter_tree() -> void:
 	layout_scene_sidebar = load(LAYOUT_SCENE_SIDEBAR).instantiate()
 	layout_scene_sidebar.plugin_reference = self
 	add_control_to_container(EditorPlugin.CONTAINER_CANVAS_EDITOR_SIDE_LEFT, layout_scene_sidebar)
-
+	layout_scene_sidebar.set_deferred("size:x", 300*EditorInterface.get_editor_scale())
 	editor_view = MainPanel.instantiate()
 	editor_view.plugin_reference = self
 	EditorInterface.get_editor_main_screen().add_child(editor_view)

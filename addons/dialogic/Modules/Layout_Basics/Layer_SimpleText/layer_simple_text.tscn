@@ -7,6 +7,7 @@
 [ext_resource type="FontFile" uid="uid://b5c0p00x6g6u5" path="res://addons/dialogic/example_assets/fonts/Roboto-Italic.ttf" id="5_87wlh"]
 [ext_resource type="Script" uid="uid://drhfq6rmdeuri" path="res://addons/dialogic/Modules/Text/node_dialog_text.gd" id="6_hewki"]
 [ext_resource type="Script" uid="uid://lbfyyh8pak0r" path="res://addons/dialogic/Modules/Text/node_next_indicator.gd" id="7_7xc07"]
+[ext_resource type="Script" uid="uid://dpv2dfiv5dhmr" path="res://addons/dialogic/Modules/Text/node_type_sound.gd" id="7_axsfm"]
 [ext_resource type="Texture2D" uid="uid://drod3f7ev1fn5" path="res://addons/dialogic/example_assets/next_indicators/arrow_down_white.svg" id="8_axsfm"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2fg08"]
@@ -17,6 +18,135 @@ variation_transform = Transform2D(1, 0.145, 0, 1, 0, 0)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_86s86"]
 
+[sub_resource type="Animation" id="Animation_nxllh"]
+resource_name = "Blink Fade"
+length = 1.5
+loop_mode = 1
+step = 0.0333333
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("NextIndicatorIcon:modulate")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.36666667, 0.73333335, 1.1, 1.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_ydqag"]
+resource_name = "Float"
+length = 2.0
+loop_mode = 1
+step = 0.0333333
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("NextIndicatorIcon:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.96666664, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, -8), Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_uaqh7"]
+resource_name = "None"
+step = 0.0333333
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_dp7k7"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("NextIndicatorIcon:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("NextIndicatorIcon:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("NextIndicatorIcon:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_v3aoe"]
+resource_name = "Spin"
+loop_mode = 1
+step = 0.0333333
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("NextIndicatorIcon:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.283185307179586]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_axsfm"]
+_data = {
+&"Blink Fade": SubResource("Animation_nxllh"),
+&"Float": SubResource("Animation_ydqag"),
+&"None": SubResource("Animation_uaqh7"),
+&"RESET": SubResource("Animation_dp7k7"),
+&"Spin": SubResource("Animation_v3aoe")
+}
+
 [node name="SimpleText" type="Control" unique_id=1330579359]
 layout_mode = 3
 anchors_preset = 15
@@ -26,7 +156,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_7cdvi")
-metadata/_custom_type_script = "uid://c8d470kti274h"
 metadata/export_overrides = Array[Dictionary]([{
 "display_name": "",
 "name": "General",
@@ -40,8 +169,14 @@ metadata/export_overrides = Array[Dictionary]([{
 }, {
 "name": "font_size"
 }, {
+"display_name": "Panel",
 "name": "theme_override_styles/normal"
 }, {
+"name": "horizontal_alignment"
+}, {
+"name": "visible_characters_behavior"
+}, {
+"collapsed": true,
 "display_name": "Font",
 "name": "%DialogText",
 "type": "Node"
@@ -60,6 +195,7 @@ metadata/export_overrides = Array[Dictionary]([{
 }, {
 "name": "theme_override_constants/line_separation"
 }, {
+"collapsed": true,
 "display_name": "Text Outline",
 "name": "%DialogText",
 "type": "Node"
@@ -68,6 +204,7 @@ metadata/export_overrides = Array[Dictionary]([{
 }, {
 "name": "theme_override_constants/outline_size"
 }, {
+"collapsed": true,
 "display_name": "Text Shadow",
 "name": "%DialogText",
 "type": "Node"
@@ -80,13 +217,17 @@ metadata/export_overrides = Array[Dictionary]([{
 }, {
 "name": "theme_override_constants/shadow_offset_y"
 }, {
+"collapsed": true,
 "display_name": "",
-"name": "NameLabel",
+"name": "Name Label",
 "type": "Category"
 }, {
-"display_name": "name Label",
+"collapsed": true,
+"display_name": "Basics",
 "name": "%NameLabel",
 "type": "Node"
+}, {
+"name": "enabled"
 }, {
 "name": "use_character_color"
 }, {
@@ -100,7 +241,12 @@ metadata/export_overrides = Array[Dictionary]([{
 }, {
 "name": "theme_override_styles/normal"
 }, {
-"display_name": "NameLabel",
+"name": "horizontal_alignment"
+}, {
+"name": "hide_when_empty"
+}, {
+"collapsed": true,
+"display_name": "Shadow",
 "name": "%NameLabel",
 "type": "Node"
 }, {
@@ -112,7 +258,8 @@ metadata/export_overrides = Array[Dictionary]([{
 }, {
 "name": "theme_override_constants/shadow_offset_y"
 }, {
-"display_name": "NameLabel",
+"collapsed": true,
+"display_name": "Outline",
 "name": "%NameLabel",
 "type": "Node"
 }, {
@@ -120,10 +267,12 @@ metadata/export_overrides = Array[Dictionary]([{
 }, {
 "name": "theme_override_colors/font_outline_color"
 }, {
+"collapsed": true,
 "display_name": "",
 "name": "Layout",
 "type": "Category"
 }, {
+"collapsed": true,
 "display_name": "Position & Size",
 "name": "VBoxContainer",
 "type": "Node"
@@ -131,7 +280,77 @@ metadata/export_overrides = Array[Dictionary]([{
 "name": "position"
 }, {
 "name": "size"
+}, {
+"display_name": "Vertical Alignment",
+"name": "alignment"
+}, {
+"name": "theme_override_constants/separation",
+"tooltip": "The separation between the name label and dialog text."
+}, {
+"display_name": "",
+"name": "Next Indicator",
+"type": "Category"
+}, {
+"display_name": "Behaviour",
+"name": "%NextIndicator",
+"type": "Node"
+}, {
+"name": "enabled"
+}, {
+"name": "show_on_questions"
+}, {
+"name": "show_on_autoadvance"
+}, {
+"collapsed": true,
+"display_name": "Icon",
+"name": "%NextIndicatorIcon",
+"type": "Node"
+}, {
+"name": "texture"
+}, {
+"name": "size"
+}, {
+"name": "position"
+}, {
+"display_name": "NextIndicator",
+"name": "%NextIndicator",
+"type": "Node"
+}, {
+"name": "position",
+"tooltip": "To keep the icon centered this should have x as negative half the icons size."
+}, {
+"display_name": "Animation",
+"name": "%NextIndicatorAnimation",
+"type": "Node"
+}, {
+"name": "current_animation"
+}, {
+"collapsed": true,
+"display_name": "",
+"name": "Sounds",
+"type": "Category"
+}, {
+"display_name": "TypeSounds",
+"name": "%TypeSounds",
+"type": "Node"
+}, {
+"name": "enabled"
+}, {
+"name": "mode"
+}, {
+"name": "sounds"
+}, {
+"name": "end_sound"
+}, {
+"name": "play_every_character"
+}, {
+"name": "pitch_variance"
+}, {
+"name": "volume_variance"
+}, {
+"name": "ignore_characters"
 }])
+metadata/_custom_type_script = "uid://c8d470kti274h"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=755966063]
 layout_mode = 1
@@ -164,6 +383,7 @@ text = "Character:"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("3_7xc07")
+hide_when_empty = false
 suffix = ":"
 metadata/_custom_type_script = "uid://bak74s0kcr0ao"
 
@@ -186,23 +406,42 @@ bbcode_enabled = true
 text = "Hi [b]Main Character[/b], could you bring me [i]24 [b]orange[/b] flowers[/i] from the valley?"
 fit_content = true
 horizontal_alignment = 1
+visible_characters_behavior = 1
 script = ExtResource("6_hewki")
 textbox_root = NodePath("..")
 start_hidden = false
 metadata/_custom_type_script = "uid://drhfq6rmdeuri"
 
-[node name="DialogicNode_NextIndicator" type="Control" parent="VBoxContainer" unique_id=868098603]
+[node name="TypeSounds" type="AudioStreamPlayer" parent="VBoxContainer/DialogText" unique_id=1261026634]
+unique_name_in_owner = true
+script = ExtResource("7_axsfm")
+metadata/_custom_type_script = "uid://dpv2dfiv5dhmr"
+
+[node name="NextIndicatorPositioner" type="Control" parent="VBoxContainer" unique_id=1748695245]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="NextIndicator" type="Control" parent="VBoxContainer/NextIndicatorPositioner" unique_id=868098603]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = -8.0
+offset_right = -8.0
 size_flags_horizontal = 4
 script = ExtResource("7_7xc07")
 metadata/_custom_type_script = "uid://lbfyyh8pak0r"
 
-[node name="TextureRect" type="TextureRect" parent="VBoxContainer/DialogicNode_NextIndicator" unique_id=1351327284]
+[node name="NextIndicatorIcon" type="TextureRect" parent="VBoxContainer/NextIndicatorPositioner/NextIndicator" unique_id=1351327284]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = -5.0
-offset_top = 2.0
-offset_right = 5.0
-offset_bottom = 12.0
+offset_right = 16.0
+offset_bottom = 16.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
 texture = ExtResource("8_axsfm")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="NextIndicatorAnimation" type="AnimationPlayer" parent="VBoxContainer/NextIndicatorPositioner/NextIndicator" unique_id=1511028427]
+unique_name_in_owner = true
+libraries/ = SubResource("AnimationLibrary_axsfm")

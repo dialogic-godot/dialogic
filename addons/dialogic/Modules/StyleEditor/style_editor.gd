@@ -63,7 +63,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not is_ancestor_of(get_viewport().gui_get_focus_owner()):
+	if (not event is InputEventKey) or (not is_visible_in_tree()) or (get_viewport().gui_get_focus_owner() and not is_ancestor_of(get_viewport().gui_get_focus_owner())):
 		return
 	if EditorInterface.get_editor_settings().get_shortcut("ui_undo").matches_event(event) and event.is_pressed():
 		unre.undo()

@@ -356,7 +356,7 @@ func add_category_item(data := {}) -> TreeItem:
 	item.set_custom_bg_color(1, get_theme_color("disabled_highlight_color", "Editor"))
 	item.set_custom_bg_color(2, get_theme_color("disabled_highlight_color", "Editor"))
 
-	item.add_button(3, get_theme_icon("Remove", "EditorIcons"), Buttons.DELETE, false, "Delete All Node Customization")
+	item.add_button(3, get_theme_icon("Remove", "EditorIcons"), Buttons.DELETE, false, "Delete category and unexpose all customizations")
 	item.set_button_disabled(3, item.get_button_by_id(3, Buttons.DELETE), owner.is_shown_on_instance())
 
 	item.set_metadata(0, {"type":"Category"})
@@ -395,7 +395,7 @@ func add_node_item(parent:TreeItem, data := {}) -> TreeItem:
 		item.add_button(0, get_theme_icon("StatusError", "EditorIcons"), 99, false, "This override points at a node that doesn't exist.")
 
 	item.add_button(3, get_theme_icon("ToolSelect", "EditorIcons"), Buttons.SELECT, false, "Select")
-	item.add_button(3, get_theme_icon("Remove", "EditorIcons"), Buttons.DELETE, false, "Delete All Node Customization")
+	item.add_button(3, get_theme_icon("Remove", "EditorIcons"), Buttons.DELETE, false, "Unexpose all node customization")
 	item.set_button_disabled(3, item.get_button_by_id(3, Buttons.DELETE), owner.is_shown_on_instance())
 
 	item.set_metadata(0, {"type":"Node", "node_path":data.name})
@@ -425,7 +425,7 @@ func add_property_item(parent:TreeItem, data := {}) -> TreeItem:
 	item.set_text(2, data.get("tooltip", ""))
 	item.set_editable(2, not owner.is_shown_on_instance())
 
-	item.add_button(3, get_theme_icon("Remove", "EditorIcons"), Buttons.DELETE, false, "Delete This Property Customization")
+	item.add_button(3, get_theme_icon("Remove", "EditorIcons"), Buttons.DELETE, false, "Unexpose this property")
 	item.set_button_disabled(3, item.get_button_by_id(3, Buttons.DELETE), owner.is_shown_on_instance())
 
 	item.set_metadata(0, {"type":"Property"})

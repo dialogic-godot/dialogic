@@ -88,7 +88,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_x7flx")
-metadata/_custom_type_script = "uid://c8d470kti274h"
 metadata/export_overrides = Array[Dictionary]([{
 "display_name": "",
 "name": "General",
@@ -101,6 +100,7 @@ metadata/export_overrides = Array[Dictionary]([{
 "name": "size_mode",
 "tooltip": "Defines how the portraits will be scaled in the containers."
 }])
+metadata/_custom_type_script = "uid://c8d470kti274h"
 
 [node name="Portraits" type="Control" parent="." unique_id=47720675]
 unique_name_in_owner = true

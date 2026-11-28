@@ -65,6 +65,8 @@ func _parse_begin(object: Object) -> void:
 
 func add_style_override_indicator_button(after_node:Control, object:Node, property:String) -> void:
 	await after_node.get_tree().process_frame
+	if not after_node:
+		return
 
 	var b := Button.new()
 	b.icon = after_node.get_theme_icon("Override", "EditorIcons")
