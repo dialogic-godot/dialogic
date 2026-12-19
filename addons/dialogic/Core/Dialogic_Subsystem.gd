@@ -84,7 +84,7 @@ func pack_exported_state() -> Dictionary:
 	var info := {}
 	for i in self.script.get_script_property_list():
 		if i.usage & PROPERTY_USAGE_EDITOR == PROPERTY_USAGE_EDITOR:
-			info[i.name] = self.get(i.name)
+			info[i.name] = _copy_state_value(self.get(i.name))
 	return info
 
 
@@ -94,6 +94,13 @@ func unpack_state(info:Dictionary) -> void:
 	for i in self.script.get_script_property_list():
 		if i.usage & PROPERTY_USAGE_EDITOR == PROPERTY_USAGE_EDITOR:
 			if i.name in info:
-				self.set(i.name, info[i.name])
+				self.set(i.name, _copy_state_value(info[i.name]))
 				leftovers.erase(i.name)
 	set_meta("extra_state", leftovers)
+
+
+## Deep-copies dictionaries and arrays so a state never shares them with the subsystem.
+func _copy_state_value(value: Variant) -> Variant:
+	if value is Dictionary or value is Array:
+		return value.duplicate(true)
+	return value
