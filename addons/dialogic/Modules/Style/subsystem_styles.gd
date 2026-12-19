@@ -26,7 +26,7 @@ func _load_state(load_flag := LoadFlags.FULL_LOAD) -> void:
 		return
 
 	if get_extra_state().get("active_layout", false):
-		load_style(style)
+		load_style(style, null, style == base_style)
 
 
 func _pack_extra_state() -> Dictionary:
