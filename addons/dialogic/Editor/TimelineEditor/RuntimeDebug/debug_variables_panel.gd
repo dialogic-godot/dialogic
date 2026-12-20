@@ -4,12 +4,14 @@ extends PanelContainer
 var recent := []
 var building = false
 
+@onready var dialogic: DialogicGameHandler = DialogicUtil.autoload()
+
 
 func _ready() -> void:
 	%InspectVariables.button_pressed = owner.settings.get("inspect_variables", false)
 	%VariablesPanel.visible = %InspectVariables.button_pressed
 
-	Dialogic.VAR.variable_changed.connect(_on_variable_changed)
+	dialogic.VAR.variable_changed.connect(_on_variable_changed)
 
 	build_variable_list()
 
@@ -33,20 +35,20 @@ func build_variable_list(_ignore="") -> void:
 	%VariablesTree.clear()
 	%VariablesTree.create_item()
 
-	for i:String in Dialogic.VAR.variables():
+	for i:String in dialogic.VAR.variables():
 		build_variable_item(%VariablesTree.get_root(), i, i)
 
-	for i:Dialogic.VARSubsystem.VariableFolder in Dialogic.VAR.folders():
+	for i in dialogic.VAR.folders():
 		build_variable_tree_branch(%VariablesTree.get_root(), i, folded_items)
 	building = false
 
 
-func build_variable_tree_branch(parent_item:TreeItem, variable_folder:Dialogic.VARSubsystem.VariableFolder, folded_items:Array) -> TreeItem:
+func build_variable_tree_branch(parent_item:TreeItem, variable_folder, folded_items:Array) -> TreeItem:
 	var item: TreeItem = %VariablesTree.create_item(parent_item)
 	item.set_text(0, variable_folder.path)
 	for i:String in variable_folder.variables():
 		build_variable_item(item, i, variable_folder.path+"."+i)
-	for i:Dialogic.VARSubsystem.VariableFolder in variable_folder.folders():
+	for i in variable_folder.folders():
 		build_variable_tree_branch(item, i, folded_items)
 	if variable_folder.path in folded_items:
 		item.collapsed = true
@@ -57,7 +59,7 @@ func build_variable_tree_branch(parent_item:TreeItem, variable_folder:Dialogic.V
 func build_variable_item(parent_item:TreeItem, variable_name:String, path:String) -> TreeItem:
 	var item: TreeItem = %VariablesTree.create_item(parent_item)
 	item.set_text(0, variable_name)
-	item.set_text(1, str(Dialogic.VAR.get_variable(path)))
+	item.set_text(1, str(dialogic.VAR.get_variable(path)))
 	item.set_metadata(1, path)
 	return item
 
@@ -75,7 +77,7 @@ func update_branch(item:TreeItem) -> void:
 	for i in item.get_children():
 		if typeof(i.get_metadata(1)) == TYPE_STRING:
 			var path: String = i.get_metadata(1)
-			i.set_text(1, str(Dialogic.VAR.get_variable(path)))
+			i.set_text(1, str(dialogic.VAR.get_variable(path)))
 			if path in recent:
 				i.set_custom_bg_color(1, Color.DARK_GREEN.lerp(Color.WEB_PURPLE, (recent.find(path)+1)/float(recent.size())))
 				if recent.find(path) == recent.size()-1:

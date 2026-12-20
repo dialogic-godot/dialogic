@@ -1,6 +1,7 @@
 @tool
 extends DialogicLayoutBase
 
+## @deprecated
 ## The default layout base scene.
 
 @export var canvas_layer: int = 1

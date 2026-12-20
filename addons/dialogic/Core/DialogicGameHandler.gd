@@ -208,7 +208,7 @@ func start(timeline:Variant, label_or_idx:Variant="") -> Node:
 		scene = self.Styles.load_style()
 	else:
 		scene = self.Styles.get_layout_node()
-		scene.show()
+		if scene.has_method("show"): scene.show()
 
 	if not scene.is_node_ready():
 		if not scene.ready.is_connected(clear.bind(ClearFlags.KEEP_VARIABLES)):
@@ -246,7 +246,7 @@ func start_timeline(timeline:Variant, label_or_idx:Variant = "") -> void:
 	current_event_idx = -1
 
 	## Up visit count
-	if has_subsystem("VAR"):
+	if has_subsystem("VAR") and current_timeline.get_identifier():
 		var visit_count: int = VAR.get_special_variable("$TIMELINE", current_timeline.get_identifier(), "visited", 0)
 		VAR.set_special_variable("$TIMELINE", current_timeline.get_identifier(), "visited", visit_count+1)
 
@@ -298,7 +298,8 @@ func end_timeline(skip_ending := false) -> void:
 				Styles.get_layout_node().get_parent().remove_child(Styles.get_layout_node())
 				Styles.get_layout_node().queue_free()
 			1:
-				Styles.get_layout_node().hide()
+				if Styles.get_layout_node().has_method("hide"):
+					Styles.get_layout_node().hide()
 
 	timeline_ended.emit()
 

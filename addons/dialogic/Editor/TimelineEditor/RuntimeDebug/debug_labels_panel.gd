@@ -3,16 +3,19 @@ extends PanelContainer
 
 var last_label := ""
 
+@onready var dialogic: DialogicGameHandler = DialogicUtil.autoload()
+
 func _ready() -> void:
 	%InspectLabels.button_pressed = owner.settings.get("show_labels", false)
 	%LabelsPanel.visible = %InspectLabels.button_pressed
 
-	Dialogic.Jump.passed_label.connect(func(x):last_label = x.identifier)
-	Dialogic.Jump.passed_label.connect(update_label_list)
-	Dialogic.timeline_started.connect(update_label_list)
-	Dialogic.timeline_ended.connect(update_label_list)
-	Dialogic.Jump.jumped_to_label.connect(update_label_list)
-	Dialogic.Jump.switched_timeline.connect(update_label_list)
+
+	dialogic.Jump.passed_label.connect(func(x):last_label = x.identifier)
+	dialogic.Jump.passed_label.connect(update_label_list)
+	dialogic.timeline_started.connect(update_label_list)
+	dialogic.timeline_ended.connect(update_label_list)
+	dialogic.Jump.jumped_to_label.connect(update_label_list)
+	dialogic.Jump.switched_timeline.connect(update_label_list)
 
 	update_label_list()
 
@@ -26,13 +29,13 @@ func _on_inspect_labels_toggled(toggled_on: bool) -> void:
 func update_label_list(_ignore="") -> void:
 	%LabelList.clear()
 
-	if not Dialogic.current_timeline:
+	if not dialogic.current_timeline:
 		%LabelInfo.show()
 		%LabelInfo.text = "No timeline active."
 		%LabelList.hide()
 
 	var idx := 0
-	for ev in Dialogic.current_timeline_events:
+	for ev in dialogic.current_timeline_events:
 		if ev is DialogicLabelEvent:
 			%LabelList.add_item(ev.name + " ("+str(idx)+")")
 			%LabelList.set_item_metadata(%LabelList.item_count-1, ev.name)
@@ -50,5 +53,5 @@ func update_label_list(_ignore="") -> void:
 
 
 func _on_label_list_item_activated(index: int) -> void:
-	Dialogic.Jump.jump_to_label(%LabelList.get_item_metadata(index))
-	Dialogic.handle_next_event()
+	dialogic.Jump.jump_to_label(%LabelList.get_item_metadata(index))
+	dialogic.handle_next_event()

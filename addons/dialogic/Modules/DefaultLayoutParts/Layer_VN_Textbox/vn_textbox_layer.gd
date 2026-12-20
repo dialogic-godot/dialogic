@@ -215,7 +215,7 @@ func _apply_name_label_settings() -> void:
 ## Applies all text settings to the scene.
 func _apply_text_settings() -> void:
 	var dialog_text: DialogicNode_DialogText = %DialogicNode_DialogText
-	dialog_text.alignment = text_alignment as DialogicNode_DialogText.Alignment
+	dialog_text.horizontal_alignment = text_alignment as HorizontalAlignment
 
 	if text_use_global_size:
 		text_size = get_global_setting(&'font_size', text_size)
@@ -243,11 +243,11 @@ func _apply_text_settings() -> void:
 
 ## Applies all indicator settings to the scene.
 func _apply_indicator_settings() -> void:
-	var next_indicator: DialogicNode_NextIndicator = %NextIndicator
+	var next_indicator = %NextIndicator
 	next_indicator.enabled = next_indicator_enabled
 
 	if next_indicator_enabled:
-		next_indicator.animation = next_indicator_animation as DialogicNode_NextIndicator.Animations
+		next_indicator.animation = next_indicator_animation
 		if ResourceLoader.exists(next_indicator_texture):
 			next_indicator.texture = load(next_indicator_texture)
 		next_indicator.show_on_questions = next_indicator_show_on_questions

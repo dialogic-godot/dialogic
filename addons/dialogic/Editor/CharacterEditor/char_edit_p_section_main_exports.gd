@@ -57,7 +57,7 @@ func load_portrait_scene_export_variables() -> void:
 				if current_value == null and typeof(scene.get(i['name'])) == TYPE_STRING:
 					current_value = current_portrait_data['export_overrides'][i['name']]
 
-			var input: Node = DialogicUtil.setup_script_property_edit_node(i, current_value, set_export_override)
+			var input: Node = DialogicEditorUtil.setup_script_property_edit_node(i, current_value, set_export_override)
 			input.size_flags_horizontal = SIZE_EXPAND_FILL
 			$Grid.add_child(input)
 
@@ -68,11 +68,12 @@ func load_portrait_scene_export_variables() -> void:
 				skip = true
 				continue
 
-func set_export_override(property_name:String, value:String = "") -> void:
+func set_export_override(property_name:String, value:Variant) -> void:
+	value = var_to_str(value)
 	var data: Dictionary = selected_item.get_metadata(0)
-	if !data.has('export_overrides'):
+	if not data.has('export_overrides'):
 		data['export_overrides'] = {}
-	if !value.is_empty():
+	if not value.is_empty():
 		data['export_overrides'][property_name] = value
 	else:
 		data['export_overrides'].erase(property_name)

@@ -1,0 +1,527 @@
+[gd_scene format=3 uid="uid://cr30mnnb8p75b"]
+
+[ext_resource type="Script" uid="uid://c8d470kti274h" path="res://addons/dialogic/Modules/Style/dialogic_layout_layer.gd" id="1_bg6gt"]
+[ext_resource type="Script" uid="uid://d0ptqnbudhkyj" path="res://addons/dialogic/Modules/Character/node_portrait_container.gd" id="2_yyo74"]
+[ext_resource type="Script" uid="uid://diexbgvrksk2k" path="res://addons/dialogic/Resources/flex_vector.gd" id="3_drfit"]
+[ext_resource type="Script" uid="uid://bak74s0kcr0ao" path="res://addons/dialogic/Modules/Text/node_name_label.gd" id="3_gfw0g"]
+[ext_resource type="Script" uid="uid://drhfq6rmdeuri" path="res://addons/dialogic/Modules/Text/node_dialog_text.gd" id="4_dda54"]
+[ext_resource type="Script" uid="uid://dpv2dfiv5dhmr" path="res://addons/dialogic/Modules/Text/node_type_sound.gd" id="5_20ce6"]
+[ext_resource type="Script" uid="uid://lbfyyh8pak0r" path="res://addons/dialogic/Modules/Text/node_next_indicator.gd" id="7_drfit"]
+[ext_resource type="Texture2D" uid="uid://drod3f7ev1fn5" path="res://addons/dialogic/example_assets/next_indicators/arrow_down_white.svg" id="8_fk7rj"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yr37b"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0, 0, 0, 0.837)
+skew = Vector2(0.07, 0)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dmg1w"]
+bg_color = Color(0.13319641, 0.13319641, 0.13319635, 1)
+skew = Vector2(0.073, 0)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="Resource" id="Resource_fk7rj"]
+script = ExtResource("3_drfit")
+x_value = 1.0
+y_value = 1.0
+
+[sub_resource type="Resource" id="Resource_r36hk"]
+script = ExtResource("3_drfit")
+x_value = 0.5
+y_value = 1.0
+
+[sub_resource type="Resource" id="Resource_45ejk"]
+script = ExtResource("3_drfit")
+x_value = 0.5
+y_value = 1.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bg6gt"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yr37b"]
+
+[sub_resource type="Animation" id="Animation_nxllh"]
+resource_name = "Blink Fade"
+length = 1.5
+loop_mode = 1
+step = 0.0333333
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("NextIndicatorIcon:modulate")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.36666667, 0.73333335, 1.1, 1.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_ydqag"]
+resource_name = "Float"
+length = 2.0
+loop_mode = 1
+step = 0.0333333
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("NextIndicatorIcon:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.96666664, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, -8), Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_uaqh7"]
+resource_name = "None"
+step = 0.0333333
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_dp7k7"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("NextIndicatorIcon:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("NextIndicatorIcon:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("NextIndicatorIcon:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_v3aoe"]
+resource_name = "Spin"
+loop_mode = 1
+step = 0.0333333
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("NextIndicatorIcon:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.283185307179586]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_r36hk"]
+_data = {
+&"Blink Fade": SubResource("Animation_nxllh"),
+&"Float": SubResource("Animation_ydqag"),
+&"None": SubResource("Animation_uaqh7"),
+&"RESET": SubResource("Animation_dp7k7"),
+&"Spin": SubResource("Animation_v3aoe")
+}
+
+[node name="TextboxWithSpeakerPortrait" type="Control" unique_id=1498291065]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_bg6gt")
+metadata/export_overrides = Array[Dictionary]([{
+"display_name": "",
+"name": "General",
+"type": "Category"
+}, {
+"display_name": "Textbox",
+"name": "%Panel",
+"type": "Node"
+}, {
+"name": "theme_override_styles/panel"
+}, {
+"display_name": "Minimum Size",
+"name": "custom_minimum_size"
+}, {
+"display_name": "Portrait Panel",
+"name": "%PortraitPanel",
+"type": "Node"
+}, {
+"display_name": "Portrait Background Stylebox",
+"name": "theme_override_styles/panel",
+"tooltip": "This panel is on the left side of the textbox and contains the speaker portrait."
+}, {
+"display_name": "Clip Portrait",
+"name": "clip_children",
+"tooltip": "You can use this to clip the portrait using the panel stylebox."
+}, {
+"display_name": "-",
+"name": "%SpeakerPortrait",
+"type": "Node"
+}, {
+"name": "portrait_prefix",
+"tooltip": "Use this if you want to use full-body and face portraits at the same time. When a portrait is set (e.g. \"Happy\") dialogic will attempt to instead load a portrait with this prefix (e.g. \"Faces/Happy\" if this is set to Faces/). "
+}, {
+"name": "Margin",
+"type": "Node"
+}, {
+"name": "theme_override_constants/margin_bottom"
+}, {
+"collapsed": true,
+"display_name": "",
+"name": "Text",
+"type": "Category"
+}, {
+"display_name": "Text",
+"name": "%DialogText",
+"type": "Node"
+}, {
+"name": "font_size"
+}, {
+"name": "horizontal_alignment"
+}, {
+"name": "vertical_alignment"
+}, {
+"name": "theme_override_colors/default_color"
+}, {
+"name": "theme_override_constants/line_separation"
+}, {
+"collapsed": true,
+"display_name": "Fonts",
+"name": "%DialogText",
+"type": "Node"
+}, {
+"name": "theme_override_fonts/normal_font"
+}, {
+"name": "theme_override_fonts/bold_font"
+}, {
+"name": "theme_override_fonts/bold_italics_font"
+}, {
+"name": "theme_override_fonts/italics_font"
+}, {
+"collapsed": true,
+"display_name": "Outline",
+"name": "%DialogText",
+"type": "Node"
+}, {
+"name": "theme_override_constants/outline_size"
+}, {
+"display_name": "Outline Color",
+"name": "theme_override_colors/font_outline_color"
+}, {
+"collapsed": true,
+"display_name": "Shadow",
+"name": "%DialogText",
+"type": "Node"
+}, {
+"display_name": "Shadow Color",
+"name": "theme_override_colors/font_shadow_color"
+}, {
+"display_name": "Shadow Size",
+"name": "theme_override_constants/shadow_outline_size"
+}, {
+"name": "theme_override_constants/shadow_offset_x"
+}, {
+"name": "theme_override_constants/shadow_offset_y"
+}, {
+"display_name": "",
+"name": "NameLabel",
+"type": "Category"
+}, {
+"collapsed": true,
+"display_name": "General",
+"name": "%NameLabel",
+"type": "Node"
+}, {
+"name": "horizontal_alignment"
+}, {
+"name": "theme_override_fonts/font"
+}, {
+"name": "theme_override_colors/font_color"
+}, {
+"name": "use_character_color",
+"tooltip": "Because this uses modulate, if this is enabled font color should be white."
+}, {
+"collapsed": true,
+"display_name": "Outline",
+"name": "%NameLabel",
+"type": "Node"
+}, {
+"name": "theme_override_constants/outline_size"
+}, {
+"display_name": "Outline Color",
+"name": "theme_override_colors/font_outline_color"
+}, {
+"collapsed": true,
+"display_name": "Shadow",
+"name": "%NameLabel",
+"type": "Node"
+}, {
+"display_name": "Shadow Size",
+"name": "theme_override_constants/shadow_outline_size"
+}, {
+"name": "theme_override_constants/shadow_offset_x"
+}, {
+"name": "theme_override_constants/shadow_offset_y"
+}, {
+"display_name": "Shadow Color",
+"name": "theme_override_colors/font_shadow_color"
+}, {
+"display_name": "",
+"name": "Indicators",
+"type": "Category"
+}, {
+"display_name": "Behaviour",
+"name": "%NextIndicator",
+"type": "Node"
+}, {
+"name": "enabled"
+}, {
+"name": "show_on_questions"
+}, {
+"name": "show_on_autoadvance"
+}, {
+"display_name": "Look",
+"name": "%NextIndicator",
+"type": "Node"
+}, {
+"name": "modulate"
+}, {
+"display_name": "Offset",
+"name": "offset_transform_position"
+}, {
+"display_name": "-",
+"name": "%NextIndicatorIcon",
+"type": "Node"
+}, {
+"name": "texture"
+}, {
+"name": "size"
+}, {
+"display_name": "-",
+"name": "%NextIndicatorAnimation",
+"type": "Node"
+}, {
+"name": "current_animation"
+}, {
+"collapsed": true,
+"display_name": "",
+"name": "Sounds",
+"type": "Category"
+}, {
+"collapsed": true,
+"display_name": "Type Sounds",
+"name": "%TypeSounds",
+"type": "Node"
+}, {
+"name": "enabled"
+}, {
+"name": "mode"
+}, {
+"name": "sounds"
+}, {
+"name": "end_sound"
+}, {
+"display_name": "Base Volume",
+"name": "volume_db"
+}, {
+"display_name": "Base Pitch",
+"name": "pitch_scale"
+}, {
+"display_name": "Audio Bus",
+"name": "bus"
+}, {
+"name": "play_every_character"
+}, {
+"name": "pitch_variance"
+}, {
+"name": "volume_variance"
+}, {
+"name": "ignore_characters"
+}])
+metadata/_custom_type_script = "uid://c8d470kti274h"
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=444027929]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -27.0
+offset_top = -52.0
+offset_right = 27.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/margin_bottom = 20
+
+[node name="Panel" type="PanelContainer" parent="Margin" unique_id=1144353782]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 150)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_yr37b")
+
+[node name="HBox" type="HBoxContainer" parent="Margin/Panel" unique_id=1653244874]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 15
+
+[node name="PortraitPanel" type="Panel" parent="Margin/Panel/HBox" unique_id=2078959549]
+unique_name_in_owner = true
+clip_children = 2
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dmg1w")
+
+[node name="SpeakerPortrait" type="Control" parent="Margin/Panel/HBox/PortraitPanel" unique_id=581821027]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 0
+offset_right = 109.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+size = Vector2(109, 140)
+mouse_filter = 2
+script = ExtResource("2_yyo74")
+mode = 1
+container_ids = PackedStringArray("1")
+container_size = SubResource("Resource_fk7rj")
+container_position = SubResource("Resource_r36hk")
+container_origin = SubResource("Resource_45ejk")
+debug_character_portrait = "speaker"
+metadata/_custom_type_script = "uid://d0ptqnbudhkyj"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Margin/Panel/HBox" unique_id=750296379]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="NameLabel" type="Label" parent="Margin/Panel/HBox/VBoxContainer" unique_id=974780174]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxEmpty_bg6gt")
+text = "Name"
+script = ExtResource("3_gfw0g")
+metadata/_custom_type_script = "uid://bak74s0kcr0ao"
+
+[node name="DialogText" type="RichTextLabel" parent="Margin/Panel/HBox/VBoxContainer" unique_id=487952964 node_paths=PackedStringArray("textbox_root")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 16
+theme_override_font_sizes/bold_font_size = 16
+theme_override_font_sizes/bold_italics_font_size = 16
+theme_override_font_sizes/italics_font_size = 16
+theme_override_font_sizes/mono_font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_yr37b")
+bbcode_enabled = true
+text = "Some text"
+scroll_following = true
+visible_characters_behavior = 1
+script = ExtResource("4_dda54")
+textbox_root = NodePath("../../..")
+font_size = 16
+metadata/_custom_type_script = "uid://drhfq6rmdeuri"
+
+[node name="TypeSounds" type="AudioStreamPlayer" parent="Margin/Panel/HBox/VBoxContainer/DialogText" unique_id=1112296828]
+unique_name_in_owner = true
+bus = &"SFX"
+script = ExtResource("5_20ce6")
+metadata/_custom_type_script = "uid://dpv2dfiv5dhmr"
+
+[node name="NextIndicator" type="Control" parent="Margin/Panel/HBox/VBoxContainer/DialogText" unique_id=1835045131]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(-32, -32)
+offset_transform_visual_only = false
+script = ExtResource("7_drfit")
+metadata/_custom_type_script = "uid://lbfyyh8pak0r"
+
+[node name="NextIndicatorIcon" type="TextureRect" parent="Margin/Panel/HBox/VBoxContainer/DialogText/NextIndicator" unique_id=613777062]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 32.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+texture = ExtResource("8_fk7rj")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NextIndicatorAnimation" type="AnimationPlayer" parent="Margin/Panel/HBox/VBoxContainer/DialogText/NextIndicator" unique_id=1737212762]
+unique_name_in_owner = true
+libraries/ = SubResource("AnimationLibrary_r36hk")

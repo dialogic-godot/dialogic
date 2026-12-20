@@ -77,13 +77,15 @@ static func _update_autoload_subsystem_access() -> void:
 		printerr("[Dialogic] This function is only available in the editor.")
 		return
 
-	var script: Script = load("res://addons/dialogic/Core/DialogicGameHandler.gd")
+	var script: Script = load("uid://ds2q0uclmolvu") # DialogicGameHandler script
 	var new_subsystem_access_list := "#region SUBSYSTEMS\n"
 	var subsystems_sorted := []
 
 	for indexer: DialogicIndexer in get_indexers(true, true):
 
 		for subsystem: Dictionary in indexer._get_subsystems().duplicate(true):
+			if subsystem.script.begins_with("res://"):
+				subsystem.script = ResourceUID.path_to_uid(subsystem.script)
 			subsystems_sorted.append(subsystem)
 
 	subsystems_sorted.sort_custom(func (a: Dictionary, b: Dictionary) -> bool:
@@ -128,6 +130,17 @@ static func pretty_name(file_path: String) -> String:
 	_name = _name.capitalize()
 
 	return _name
+
+
+static func pretty_property_name(property_path:String) -> String:
+	property_path = property_path.replace("theme_override_styles/", "Stylebox ")
+	property_path = property_path.replace("theme_override_colors/", "")
+	property_path = property_path.replace("theme_override_constants/", "")
+	property_path = property_path.replace("theme_override_fonts/", "")
+	property_path = property_path.replace("theme_override_font_sizes/", "")
+	property_path = property_path.replace("theme_override_icons/", "Icon ")
+	property_path = property_path.capitalize()
+	return property_path
 
 #endregion
 
@@ -304,10 +317,45 @@ static func _get_value_in_dictionary(path:String, dictionary:Dictionary, default
 #region SCENE EXPORT OVERRIDES
 ################################################################################
 
-static func apply_scene_export_overrides(node:Node, export_overrides:Dictionary, apply := true) -> void:
+static func apply_scene_export_overrides(node:Node, export_overrides:Dictionary) -> void:
 	var default_info := get_scene_export_defaults(node)
-	if !node.script:
+
+	## NEW STYLE VERSION
+	if node.has_meta("export_overrides"):
+		var current_node_path := ""
+		var exposed_export_overrides: Array = node.get_meta("export_overrides")
+		if node.has_method("_get_base_export_overrides"):
+			exposed_export_overrides += node._get_base_export_overrides()
+		for i in exposed_export_overrides:
+			match i.get("type", "Property"):
+				"Node":
+					current_node_path = i.name
+				"Property":
+					var nodes := []
+					if current_node_path.ends_with("/@all_children"):
+						nodes = node.get_node(current_node_path.trim_suffix("/@all_children")).get_children()
+					else:
+						nodes = [node.get_node(current_node_path)]
+					var path: String = current_node_path+":"+i.name
+					for current_node in nodes:
+						if path in export_overrides:
+							if typeof(export_overrides[path]) != TYPE_STRING:
+								current_node.set(i.name, export_overrides[path])
+							elif str_to_var(export_overrides[path]) == null and typeof(current_node.get(i.name)) == TYPE_STRING:
+								current_node.set(i.name, export_overrides[path])
+							else:
+								current_node.set(i.name, str_to_var(export_overrides[path]))
+						elif path in default_info:
+							current_node.set(i.name, default_info.get(path))
+
+		if "overrides_applied" in node:
+			node.overrides_applied.emit()
 		return
+
+	## OLD APPLY MECHANISM
+	if not node.script:
+		return
+
 	var property_info: Array[Dictionary] = node.script.get_script_property_list()
 	for i in property_info:
 		if i['usage'] & PROPERTY_USAGE_EDITOR == PROPERTY_USAGE_EDITOR:
@@ -318,21 +366,43 @@ static func apply_scene_export_overrides(node:Node, export_overrides:Dictionary,
 					node.set(i['name'], str_to_var(export_overrides[i['name']]))
 			elif i['name'] in default_info:
 				node.set(i['name'], default_info.get(i['name']))
-	if apply:
-		if node.has_method('apply_export_overrides'):
-			node.apply_export_overrides()
+
+	if node.has_method('apply_export_overrides'):
+		node.apply_export_overrides()
 
 
 static func get_scene_export_defaults(node:Node) -> Dictionary:
-	if !node.script:
-		return {}
 
 	if Engine.get_main_loop().has_meta('dialogic_scene_export_defaults') and \
 			node.scene_file_path in Engine.get_main_loop().get_meta('dialogic_scene_export_defaults'):
 		return Engine.get_main_loop().get_meta('dialogic_scene_export_defaults')[node.scene_file_path]
 
-	if !Engine.get_main_loop().has_meta('dialogic_scene_export_defaults'):
+	if not Engine.get_main_loop().has_meta('dialogic_scene_export_defaults'):
 		Engine.get_main_loop().set_meta('dialogic_scene_export_defaults', {})
+
+	## NEW STYLE VERSION
+	if node.has_meta("export_overrides"):
+		var defaults := {}
+		var current_node : Node
+		var current_node_path := ""
+		for i in node.get_meta("export_overrides"):
+			if i.get("type", "Property") == "Node":
+				if i.name.ends_with("/@all_children"):
+					current_node = node.get_node(i.name.trim_suffix("/@all_children")).get_child(0)
+				else:
+					current_node = node.get_node(i.name)
+				current_node_path = i.name
+			if i.get("type", "Property") == "Property":
+				defaults[current_node_path+":"+i.name] = current_node.get(i.name)
+		Engine.get_main_loop().get_meta("dialogic_scene_export_defaults")[node.scene_file_path] = defaults
+		return defaults
+
+
+
+	## OLD APPLY MECHANISM
+	if not node.script:
+		return {}
+
 	var defaults := {}
 	var property_info: Array[Dictionary] = node.script.get_script_property_list()
 	for i in property_info:
@@ -346,6 +416,10 @@ static func get_scene_export_defaults(node:Node) -> Dictionary:
 #region MAKE CUSTOM
 
 static func make_file_custom(original_file:String, target_folder:String, new_file_name := "", new_folder_name := "") -> String:
+	var original_file_path := original_file
+	if original_file_path.begins_with("uid:"):
+		original_file_path = ResourceUID.uid_to_path(original_file_path)
+
 	if not ResourceLoader.exists(original_file):
 		push_error("[Dialogic] Unable to make file with invalid path custom!")
 		return ""
@@ -355,10 +429,10 @@ static func make_file_custom(original_file:String, target_folder:String, new_fil
 		DirAccess.make_dir_absolute(target_folder)
 
 	if new_file_name.is_empty():
-		new_file_name = "custom_" + original_file.get_file()
+		new_file_name = "custom_" + original_file_path.get_file()
 
-	if not new_file_name.ends_with(original_file.get_extension()):
-		new_file_name += "." + original_file.get_extension()
+	if not new_file_name.ends_with(original_file_path.get_extension()):
+		new_file_name += "." + original_file_path.get_extension()
 
 	var target_file := target_folder.path_join(new_file_name)
 
@@ -370,10 +444,13 @@ static func make_file_custom(original_file:String, target_folder:String, new_fil
 
 
 static func customize_file(original_file:String, target_file:String) -> String:
-	#print("\nCUSTOMIZE FILE")
-	#printt(original_file, "->", target_file)
+	print("\nCUSTOMIZE FILE")
+	var original_file_path := original_file
+	if original_file_path.begins_with("uid:"):
+		original_file_path = ResourceUID.uid_to_path(original_file_path)
+	printt(original_file, original_file_path, "->", target_file)
 
-	DirAccess.copy_absolute(original_file, target_file)
+	DirAccess.copy_absolute(original_file_path, target_file)
 
 	var file := FileAccess.open(target_file, FileAccess.READ)
 	var file_text := file.get_as_text()
@@ -382,7 +459,7 @@ static func customize_file(original_file:String, target_file:String) -> String:
 	# If we are customizing a scene, we check for any resources used in that scene that are in the same folder.
 	# Those will be copied as well and the scene will be modified to point to them.
 	if file_text.begins_with('[gd_'):
-		var base_path: String = original_file.get_base_dir()
+		var base_path: String = original_file_path.get_base_dir()
 
 		var remove_uuid_regex := r'\[gd_.* (?<uid>uid="uid:[^"]*")'
 		var result := RegEx.create_from_string(remove_uuid_regex).search(file_text)
@@ -409,186 +486,6 @@ static func customize_file(original_file:String, target_file:String) -> String:
 	file.close()
 
 	return target_file
-
-#endregion
-
-#region INSPECTOR FIELDS
-################################################################################
-
-static func setup_script_property_edit_node(property_info: Dictionary, value:Variant, property_changed:Callable) -> Control:
-	var input: Control = null
-	match property_info['type']:
-		TYPE_BOOL:
-			input = CheckBox.new()
-			if value != null:
-				input.button_pressed = value
-			input.toggled.connect(DialogicUtil._on_export_bool_submitted.bind(property_info.name, property_changed))
-		TYPE_COLOR:
-			input = ColorPickerButton.new()
-			if value != null:
-				input.color = value
-			input.color_changed.connect(DialogicUtil._on_export_color_submitted.bind(property_info.name, property_changed))
-			input.custom_minimum_size.x = get_editor_scale() * 50
-		TYPE_INT:
-			if property_info["hint"] & PROPERTY_HINT_ENUM == PROPERTY_HINT_ENUM:
-				input = OptionButton.new()
-				var idx := 0
-				for x in property_info["hint_string"].split(","):
-					input.add_item((Array(x.split(":"))[0] if ":" in x else x).capitalize())
-					var id := int(Array(x.split(":"))[1] if ":" in x else idx)
-					input.set_item_metadata(idx, id)
-					if value == id:
-						input.select(idx)
-
-					idx += 1
-				input.item_selected.connect(DialogicUtil._on_export_int_enum_submitted.bind(property_info.name, property_changed, input))
-			else:
-				input = load("res://addons/dialogic/Editor/Events/Fields/field_number.tscn").instantiate()
-				input.property_name = property_info['name']
-				input.use_int_mode()
-
-				if ',' in property_info.hint_string:
-					input.min_value = int(property_info.hint_string.get_slice(',', 0))
-					input.max_value = int(property_info.hint_string.get_slice(',', 1))
-					if property_info.hint_string.count(',') > 1:
-						input.step = int(property_info.hint_string.get_slice(',', 2))
-				else:
-					input.step = 1
-					input.max_value = INF
-					input.min_value = -INF
-
-				if value != null:
-					input.set_value(value)
-				input.value_changed.connect(DialogicUtil._on_export_number_submitted.bind(property_changed))
-		TYPE_FLOAT:
-			input = load("res://addons/dialogic/Editor/Events/Fields/field_number.tscn").instantiate()
-			input.property_name = property_info['name']
-			input.use_float_mode()
-			input.step = 0.01
-			if ',' in property_info.hint_string:
-				input.min_value = float(property_info.hint_string.get_slice(',', 0))
-				input.max_value = float(property_info.hint_string.get_slice(',', 1))
-				if property_info.hint_string.count(',') > 1:
-					input.step = float(property_info.hint_string.get_slice(',', 2))
-			if value != null:
-				input.set_value(value)
-			input.value_changed.connect(DialogicUtil._on_export_number_submitted.bind(property_changed))
-		TYPE_VECTOR2, TYPE_VECTOR3, TYPE_VECTOR4:
-			var vectorSize: String = type_string(typeof(value))[-1]
-			input = load("res://addons/dialogic/Editor/Events/Fields/field_vector" + vectorSize + ".tscn").instantiate()
-			input.property_name = property_info['name']
-			input.set_value(value)
-			input.value_changed.connect(DialogicUtil._on_export_vector_submitted.bind(property_changed))
-		TYPE_VECTOR2I, TYPE_VECTOR3I, TYPE_VECTOR4I:
-			var vectorSize: String = type_string(typeof(value))[-2]
-			input = load("res://addons/dialogic/Editor/Events/Fields/field_vector" + vectorSize + ".tscn").instantiate()
-			input.step = 1
-			input.property_name = property_info['name']
-			input.set_value(value)
-			input.value_changed.connect(DialogicUtil._on_export_vectori_submitted.bind(property_changed))
-		TYPE_STRING:
-			if property_info['hint'] & PROPERTY_HINT_FILE== PROPERTY_HINT_FILE  or property_info['hint'] & PROPERTY_HINT_DIR == PROPERTY_HINT_DIR:
-				input = load("res://addons/dialogic/Editor/Events/Fields/field_file.tscn").instantiate()
-				input.show_editing_button = true
-				input.file_filter = property_info['hint_string']
-				input.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-				if property_info['hint'] == PROPERTY_HINT_DIR:
-					input.file_mode = FileDialog.FILE_MODE_OPEN_DIR
-				input.property_name = property_info['name']
-				input.placeholder = "Default"
-				input.hide_reset = true
-				if value != null:
-					input.set_value(value)
-				input.value_changed.connect(DialogicUtil._on_export_file_submitted.bind(property_changed))
-			elif property_info['hint'] & PROPERTY_HINT_ENUM == PROPERTY_HINT_ENUM:
-				input = OptionButton.new()
-				var options: PackedStringArray = []
-				for x in property_info['hint_string'].split(','):
-					options.append(x.split(':')[0].strip_edges())
-					input.add_item(options[-1])
-				if value != null:
-					input.select(options.find(value))
-				input.item_selected.connect(DialogicUtil._on_export_string_enum_submitted.bind(property_info.name, options, property_changed))
-			else:
-				input = LineEdit.new()
-				if value != null:
-					input.text = value
-				input.text_submitted.connect(DialogicUtil._on_export_input_text_submitted.bind(property_info.name, property_changed))
-		TYPE_DICTIONARY:
-			input = load("res://addons/dialogic/Editor/Events/Fields/field_dictionary.tscn").instantiate()
-			input.property_name = property_info["name"]
-			input.set_value(value)
-			input.value_changed.connect(_on_export_dict_submitted.bind(property_changed))
-		TYPE_ARRAY:
-			input = load("res://addons/dialogic/Editor/Events/Fields/field_array.tscn").instantiate()
-			input.property_name = property_info["name"]
-			input.set_value(value)
-			input.value_changed.connect(_on_export_array_submitted.bind(property_changed))
-		TYPE_OBJECT:
-			input = load("res://addons/dialogic/Editor/Common/hint_tooltip_icon.tscn").instantiate()
-			input.hint_text = "Objects/Resources as settings are currently not supported. \nUse @export_file('*.extension') instead and load the resource once needed."
-
-		_:
-			input = LineEdit.new()
-			if value != null:
-				input.text = value
-			input.text_submitted.connect(_on_export_input_text_submitted.bind(property_info.name, property_changed))
-	return input
-
-
-static func _on_export_input_text_submitted(text:String, property_name:String, callable: Callable) -> void:
-	callable.call(property_name, var_to_str(text))
-
-static func _on_export_bool_submitted(value:bool, property_name:String, callable: Callable) -> void:
-	callable.call(property_name, var_to_str(value))
-
-static func _on_export_color_submitted(color:Color, property_name:String, callable: Callable) -> void:
-	callable.call(property_name, var_to_str(color))
-
-static func _on_export_int_enum_submitted(item:int, property_name:String, callable: Callable, option_button:OptionButton) -> void:
-	callable.call(property_name, var_to_str(option_button.get_item_metadata(item)))
-
-static func _on_export_number_submitted(property_name:String, value:float, callable: Callable) -> void:
-	callable.call(property_name, var_to_str(value))
-
-static func _on_export_file_submitted(property_name:String, value:String, callable: Callable) -> void:
-	callable.call(property_name, var_to_str(value))
-
-static func _on_export_string_enum_submitted(value:int, property_name:String, list:PackedStringArray, callable: Callable):
-	callable.call(property_name, var_to_str(list[value]))
-
-static func _on_export_vector_submitted(property_name:String, value:Variant, callable: Callable) -> void:
-	callable.call(property_name, var_to_str(value))
-
-static func _on_export_vectori_submitted(property_name:String, value:Variant, callable: Callable) -> void:
-	match typeof(value):
-		TYPE_VECTOR2: value = Vector2i(value)
-		TYPE_VECTOR3: value = Vector3i(value)
-		TYPE_VECTOR4: value = Vector4i(value)
-	callable.call(property_name, var_to_str(value))
-
-static func _on_export_dict_submitted(property_name:String, value:Variant, callable: Callable) -> void:
-	callable.call(property_name, var_to_str(value))
-
-static func _on_export_array_submitted(property_name:String, value:Variant, callable: Callable) -> void:
-	callable.call(property_name, var_to_str(value))
-
-static func set_property_edit_node_value(node:Control, value:Variant) -> void:
-	if node is CheckBox:
-		node.button_pressed = value
-	elif node is LineEdit:
-		node.text = value
-	elif node.has_method("set_value"):
-		node.set_value(value)
-	elif node is ColorPickerButton:
-		node.color = value
-	elif node is OptionButton:
-		for i in range(node.item_count):
-			if node.get_item_metadata(i) == value:
-				node.select(i)
-	elif node is SpinBox:
-		node.value = value
-
 
 #endregion
 
@@ -643,7 +540,7 @@ static func str_to_hash_set(source: String) -> Dictionary:
 static func get_character_suggestions(search_text:String, current_value:DialogicCharacter = null, allow_none := true, allow_all:= false, editor_node:Node = null) -> Dictionary:
 	var suggestions := {}
 
-	var icon := load("res://addons/dialogic/Editor/Images/Resources/character.svg")
+	var icon := load("uid://bbea0efx0ybu7")
 
 	if allow_none and current_value:
 		suggestions['(No one)'] = {'value':'', 'editor_icon':["GuiRadioUnchecked", "EditorIcons"]}
@@ -677,7 +574,7 @@ static func get_character_suggestions(search_text:String, current_value:Dialogic
 
 
 static func get_portrait_suggestions(search_text:String, character:DialogicCharacter, allow_empty := false, empty_text := "Don't Change", allow_anything:=false) -> Dictionary:
-	var icon := load("res://addons/dialogic/Editor/Images/Resources/portrait.svg")
+	var icon := load("uid://dfi7fhfc4dbc3")
 	var suggestions := {}
 
 	if allow_empty:
