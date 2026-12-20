@@ -811,7 +811,6 @@ metadata/_custom_type_script = "uid://drhfq6rmdeuri"
 [node name="TypeSounds" type="AudioStreamPlayer" parent="OutsideMargin/Separator/DialogTextPanel/Padding/DialogText" unique_id=1248722908]
 unique_name_in_owner = true
 volume_db = -10.0
-bus = &"SFX"
 script = ExtResource("5_jsmpq")
 sounds = Array[AudioStream]([ExtResource("8_tf6vv"), ExtResource("9_dciif"), ExtResource("10_ty8tu"), ExtResource("11_dni5o"), ExtResource("12_11ik0")])
 play_every_character = 0
