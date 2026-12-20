@@ -720,7 +720,9 @@ func effect_mood(_text_node:Control, _skipped:bool, argument:String) -> void:
 			get_current_speaker().custom_info.get('sound_moods', {}).get(argument, {}))
 
 
-var modifier_select_regex := RegEx.create_from_string(r"(?<!\\)\<[^\>]+(\/[^\>]*)\>")
+## Matches <option a/option b>. Only a "/" outside of BBCode tags separates options,
+## so a closing tag like [/b] between a plain "<" and ">" doesn't make a selection.
+var modifier_select_regex := RegEx.create_from_string(r"(?<!\\)\<(\[[^\]]*\]|[^<>\[\/])+\/[^<>]*\>")
 var modifier_select_split_regex := RegEx.create_from_string(r"(\[[^\]]*\]|[^\/]|\/\/)+")
 func modifier_random_selection(text:String) -> String:
 	for replace_mod_match: RegExMatch in modifier_select_regex.search_all(text):
