@@ -23,41 +23,42 @@ var texture_rect: TextureRect
 ## Set the image to use as the indicator.
 @export var texture: Texture2D = preload("res://addons/dialogic/Example Assets/next-indicator/next-indicator.png") as Texture2D:
 	set(_texture):
+		if texture == _texture: return
 		texture = _texture
 		if texture_rect:
-			texture_rect.texture = texture
+			texture_rect.texture = _texture
 
 @export var texture_size := Vector2(32,32):
 	set(_texture_size):
+		if texture_size == _texture_size: return
 		texture_size = _texture_size
-		if has_node('Texture'):
-			get_node('Texture').size = _texture_size
-			get_node('Texture').position = -_texture_size
+		if texture_rect:
+			texture_rect.size = _texture_size
+			texture_rect.position = -_texture_size
 
 @export var indicator_offset := Vector2(0, 0):
 	set(_indicator_offset):
+		if indicator_offset == _indicator_offset: return
 		indicator_offset = _indicator_offset
-		if has_node('Texture'):
-			texture_rect.position = indicator_offset
+		if texture_rect:
+			texture_rect.position = _indicator_offset
 
 var tween: Tween
 
 func _ready() -> void:
-	add_to_group('dialogic_next_indicator')
+	add_to_group(&'dialogic_next_indicator')
 	gui_input.connect(_on_gui_input)
-	# Creating TextureRect if missing
-	if not texture_rect:
-		var icon := TextureRect.new()
-		icon.name = 'Texture'
-		icon.ignore_texture_size = true
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.size = texture_size
-		icon.position = -icon.size
-		add_child(icon)
-		texture_rect = icon
-
+	
+	texture_rect = TextureRect.new()
+	texture_rect.name = &'Texture'
+	texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	texture_rect.size = texture_size
+	texture_rect.position = -texture_size
+	add_child(texture_rect)
+	
 	texture_rect.texture = texture
-
+	
 	hide()
 	visibility_changed.connect(_on_visibility_changed)
 
