@@ -76,21 +76,20 @@ func _on_visibility_changed() -> void:
 
 
 func play_animation(current_animation: int, time:float) -> void:
-	# clean up previous tween to prevent slipping
+	# clean up previous tween
 	if tween:
-		tween.stop()
-
+		tween.kill()
+	
 	match current_animation:
 		Animations.BOUNCE:
-			tween = (create_tween() as Tween)
-			var distance := 4
-			tween.set_parallel(false)
-			tween.set_trans(Tween.TRANS_SINE)
-			tween.set_ease(Tween.EASE_IN_OUT)
-			tween.set_loops()
-
-			tween.tween_property(self, 'position', Vector2(0,distance), time*0.3).as_relative()
-			tween.tween_property(self, 'position', - Vector2(0,distance), time*0.3).as_relative()
+			tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			
+			const distance := 4.0
+			offset_transform_enabled = true
+			offset_transform_visual_only = false
+			
+			tween.tween_property(self, ^'offset_transform_position:y', distance, time*0.3).from(0.0)
+			tween.tween_property(self, ^'offset_transform_position:y', 0.0, time*0.3)
 		Animations.BLINK:
 			tween = (create_tween() as Tween)
 			tween.set_parallel(false)
