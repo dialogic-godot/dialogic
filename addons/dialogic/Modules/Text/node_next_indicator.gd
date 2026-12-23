@@ -95,5 +95,5 @@ func play_animation(current_animation: int, time:float) -> void:
 		Animations.BLINK:
 			tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 			
-			tween.tween_property(self, ^'modulate:a', 0, time*0.5)
+			tween.tween_property(self, ^'modulate:a', 0, time*0.5).from(1)
 			tween.tween_property(self, ^'modulate:a', 1, time*0.5)
