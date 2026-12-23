@@ -68,11 +68,12 @@ func _on_gui_input(event: InputEvent) -> void:
 
 func _on_visibility_changed() -> void:
 	if visible:
-		play_animation(animation, 1.0)
-
+		play_animation(animation, 0.6)
+	
 		if indicator_offset != Vector2.ZERO:
 			texture_rect.position = indicator_offset
-
+	elif tween:
+		tween.kill()
 
 
 func play_animation(current_animation: int, time:float) -> void:
@@ -88,14 +89,10 @@ func play_animation(current_animation: int, time:float) -> void:
 			offset_transform_enabled = true
 			offset_transform_visual_only = false
 			
-			tween.tween_property(self, ^'offset_transform_position:y', distance, time*0.3).from(0.0)
-			tween.tween_property(self, ^'offset_transform_position:y', 0.0, time*0.3)
+			tween.tween_property(self, ^'offset_transform_position:y', distance, time*0.5).from(0.0)
+			tween.tween_property(self, ^'offset_transform_position:y', 0.0, time*0.5)
 		Animations.BLINK:
-			tween = (create_tween() as Tween)
-			tween.set_parallel(false)
-			tween.set_trans(Tween.TRANS_SINE)
-			tween.set_ease(Tween.EASE_IN_OUT)
-			tween.set_loops()
-
-			tween.tween_property(self, 'modulate:a', 0, time*0.3)
-			tween.tween_property(self, 'modulate:a', 1, time*0.3)
+			tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			
+			tween.tween_property(self, ^'modulate:a', 0, time*0.5)
+			tween.tween_property(self, ^'modulate:a', 1, time*0.5)
